@@ -1,0 +1,28 @@
+{
+  "triattn-benchmark": {
+    "description": "Time the XLA and dense JAX ablations in three ordered rounds",
+    "entry": "tests/triattn/cluster_job.py",
+    "args": ["benchmark"],
+    "parameters": {
+      "scope": {"choices": ["full", "smoke"], "default": "full"},
+      "timing": {"choices": ["wall", "gpu", "both"], "default": "both"}
+    },
+    "resources": {"i1": {"seconds": 300, "min_free_mib": 8192}},
+    "artifacts": {"summary": "run_summary.json", "samples": "samples.jsonl", "input-hashes": "input_hashes.json"}
+  },
+  "triattn-benchmark-accuracy": {
+    "description": "Run the full frozen accuracy gate on one benchmark preset variant",
+    "entry": "tests/triattn/cluster_job.py",
+    "args": ["accuracy"],
+    "parameters": {"variant": {"choices": ["xla", "dense-jax"], "default": "xla"}},
+    "resources": {"i1": {"seconds": 300, "min_free_mib": 8192}},
+    "artifacts": {"summary": "accuracy_status.json", "details": "run_summary.json", "errors": "errors.csv"}
+  },
+  "triattn-cuda-event": {
+    "description": "Build and validate the CUDA Event timing example on A100",
+    "entry": "tests/triattn/cluster_job.py",
+    "args": ["cuda-event"],
+    "resources": {"i1": {"seconds": 60, "min_free_mib": 2048}},
+    "artifacts": {"summary": "run_summary.json"}
+  }
+}
