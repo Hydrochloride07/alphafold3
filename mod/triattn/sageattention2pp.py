@@ -60,7 +60,7 @@ def _pv_dot(p_terms, v_terms):
   return partial
 
 
-def _attention_head(query, key, value, bias, keep, *, scale, residual):
+def _attention_head(query, key, value, bias, keep, *, scale, residual): #解释 keep 参数
   """Evaluates one head with tiled QK and online softmax."""
   query_length, head_dim = query.shape
   blocks = keep.size // _KEY_TILE
