@@ -2,6 +2,7 @@
 /.local/
 /.venv/
 /.vscode/
+/.codex/
 
 # Python bytecode and tool caches at any depth.
 __pycache__/
@@ -17,6 +18,7 @@ __pycache__/
 /src/alphafold3/constants/converters/chemical_component_sets.msgpack
 
 /build/
+/tests/pxmeter/data/
 
 /AGENTS.md
 /CLUSTER.md
