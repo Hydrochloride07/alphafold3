@@ -35,6 +35,13 @@ def main(argv=None):
             parser.error(f'Output already exists: {path}')
     if args.capture_replay and args.report.resolve() == args.capture_replay.resolve():
         parser.error('--report and --capture-replay must be different paths')
+    if args.capture_replay:
+        import jax
+
+        # The GPU debug callback places captured tensors on a local CPU device.
+        platforms = jax.config.jax_platforms
+        if platforms and 'cpu' not in platforms.split(','):
+            jax.config.update('jax_platforms', f'{platforms},cpu')
 
     from absl import app
     import run_alphafold as af3
