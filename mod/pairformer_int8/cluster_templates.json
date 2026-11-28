@@ -1,0 +1,29 @@
+{
+  "pairformer-int8-bench": {
+    "description": "Benchmark three Pairformer quantization ablations on the i1 A100",
+    "entry": ".local/pairformer-int8-20261128/mod/pairformer_int8/cluster_job.py",
+    "args": ["bench", "--runtime=.local/demo-ablation/release-32946d9-v1"],
+    "parameters": {
+      "input-kind": {"choices": ["synthetic", "replay"], "default": "replay"}
+    },
+    "resources": {"i1": {"seconds": 300, "min_free_mib": 8192}},
+    "artifacts": {"summary": "run_summary.json"}
+  },
+  "pairformer-int8-capture": {
+    "description": "Capture trained AF3 BF16 Pairformer operator inputs on the i1 A100",
+    "entry": ".local/pairformer-int8-20261128/mod/pairformer_int8/cluster_job.py",
+    "args": ["capture", "--runtime=.local/demo-ablation/release-32946d9-v1", "--case=.local/demo-ablation/release-32946d9-v1/theta.json"],
+    "resources": {"i1": {"seconds": 300, "min_free_mib": 16384}},
+    "artifacts": {"summary": "run_summary.json", "replay": "replay.npz", "ranking": "ranking_scores.csv"}
+  },
+  "pairformer-int8-inference": {
+    "description": "Run one trunk Pairformer ablation on the fixed theta test input",
+    "entry": ".local/pairformer-int8-20261128/mod/pairformer_int8/cluster_job.py",
+    "args": ["inference", "--runtime=.local/demo-ablation/release-32946d9-v1", "--case=.local/demo-ablation/release-32946d9-v1/theta.json"],
+    "parameters": {
+      "mode": {"choices": ["bf16", "transition-w8a16", "transition-w8a8", "triangle-glu-w8a16", "triangle-glu-w8a8", "triangle-contract-a8a8"], "default": "bf16"}
+    },
+    "resources": {"i1": {"seconds": 300, "min_free_mib": 16384}},
+    "artifacts": {"summary": "run_summary.json", "ranking": "ranking_scores.csv"}
+  }
+}
