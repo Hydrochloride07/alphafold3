@@ -75,11 +75,29 @@ def read_scores(path: Path) -> dict[tuple[int, int], float]:
 
 
 def require_matching_keys(reference, comparison, label):
-    missing = sorted(reference.keys() - comparison.keys())
-    extra = sorted(comparison.keys() - reference.keys())
+    reference_keys = set(reference)
+    comparison_keys = set(comparison)
+    missing = sorted(reference_keys - comparison_keys)
+    extra = sorted(comparison_keys - reference_keys)
     if missing or extra:
         raise ValueError(f"{label} mismatch. Missing from comparison: {missing}. "
                          f"Only in comparison: {extra}.")
+
+
+def read_candidate_list(path: Path) -> set[str]:
+    candidates = set()
+    for line_number, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
+        candidate = line.strip()
+        if not candidate:
+            continue
+        if candidate.startswith(".") or "/" in candidate or "\\" in candidate:
+            raise ValueError(f"{path}:{line_number} requires a candidate ID, not a path")
+        if candidate in candidates:
+            raise ValueError(f"{path}:{line_number} repeats candidate {candidate!r}")
+        candidates.add(candidate)
+    if not candidates:
+        raise ValueError(f"{path} contains no candidate IDs")
+    return candidates
 
 
 def rank(scores):
@@ -96,9 +114,13 @@ def boundary(ranking, scores, k):
     }
 
 
-def evaluate(reference_root, comparison_root, k, min_recall):
+def evaluate(reference_root, comparison_root, k, min_recall, *, candidate_list=None):
     reference_files = find_scores(reference_root)
     comparison_files = find_scores(comparison_root)
+    if candidate_list is not None:
+        candidates = read_candidate_list(candidate_list)
+        require_matching_keys(candidates, reference_files, "Reference candidate coverage")
+        require_matching_keys(candidates, comparison_files, "Comparison candidate coverage")
     require_matching_keys(reference_files, comparison_files, "Candidate ID")
     if not 1 <= k <= len(reference_files):
         raise ValueError(f"K must be between 1 and {len(reference_files)}")
@@ -151,6 +173,8 @@ def evaluate(reference_root, comparison_root, k, min_recall):
             for candidate in reference_rank
         ],
     }
+    if candidate_list is not None:
+        report["candidate_list"] = str(candidate_list)
     if min_recall is not None:
         report["min_recall"] = min_recall
         report["passed"] = recall >= min_recall
@@ -174,13 +198,16 @@ def main() -> int:
     )
     parser.add_argument("--reference", required=True, type=Path, help="reference output root")
     parser.add_argument("--comparison", required=True, type=Path, help="comparison output root")
+    parser.add_argument("--candidate-list", type=Path,
+                        help="complete cohort manifest with one candidate ID per nonblank line")
     parser.add_argument("--top-k", "-k", required=True, type=int, help="number of top candidates")
     parser.add_argument("--min-recall", type=float, help="optional minimum recall in [0, 1]")
     args = parser.parse_args()
     if args.min_recall is not None and not 0 <= args.min_recall <= 1:
         parser.error("--min-recall must be between 0 and 1")
     try:
-        report = evaluate(args.reference, args.comparison, args.top_k, args.min_recall)
+        report = evaluate(args.reference, args.comparison, args.top_k, args.min_recall,
+                          candidate_list=args.candidate_list)
     except (OSError, ValueError, csv.Error) as exc:
         parser.error(str(exc))
     print(json.dumps(report, indent=2))

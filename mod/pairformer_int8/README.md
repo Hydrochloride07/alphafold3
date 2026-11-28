@@ -27,10 +27,11 @@ GLU 权重按输出列预量化，W8A8 输入在推理时按 pair 向量缩放�
 
 ```sh
 .venv/bin/python scripts/evaluate_pairformer_screening.py \
-  --reference=results/bf16 --comparison=results/transition-w8a8 --top-k=10
+  --reference=results/bf16 --comparison=results/transition-w8a8 \
+  --candidate-list=cohort.txt --top-k=10
 ```
 
-筛选脚本以同一候选的最大 AF3 `ranking_score` 排名，逐候选核对 seed 和 sample 集合。用 `--min-recall` 指定最低召回率。真实短肽库验收应单独记录候选范围、K 和最低召回率。
+筛选脚本以同一候选的最大 AF3 `ranking_score` 排名，逐候选核对 seed 和 sample 集合。`cohort.txt` 每行写一个正式候选 ID。`--candidate-list` 会核对两组输出都覆盖完整候选库，包括两组同时缺少某个候选的情况。正式验收时用 `--min-recall` 指定最低召回率，并记录实际使用的 K。
 
 ## i1 集群
 
