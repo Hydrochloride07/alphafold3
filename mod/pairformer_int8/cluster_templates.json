@@ -25,5 +25,19 @@
     },
     "resources": {"i1": {"seconds": 300, "min_free_mib": 16384}},
     "artifacts": {"summary": "run_summary.json", "ranking": "ranking_scores.csv"}
+  },
+  "pairformer-int8-beta-capture": {
+    "description": "Capture the middle trunk of prepared AF3 beta on the i1 A100",
+    "entry": ".local/pairformer-int8-20261128/mod/pairformer_int8/cluster_job.py",
+    "args": ["capture", "--runtime=.local/demo-ablation/release-32946d9-v1", "--case=.local/pairformer-int8-20261128/beta.json", "--bucket=512", "--capture-layer=16"],
+    "resources": {"i1": {"seconds": 300, "min_free_mib": 32768}},
+    "artifacts": {"summary": "run_summary.json", "replay": "replay.npz", "ranking": "ranking_scores.csv"}
+  },
+  "pairformer-int8-beta-bench": {
+    "description": "Benchmark the larger frozen beta capture on the i1 A100",
+    "entry": ".local/pairformer-int8-20261128/mod/pairformer_int8/cluster_job.py",
+    "args": ["bench", "--runtime=.local/demo-ablation/release-32946d9-v1", "--replay-file=.local/pairformer-int8-20261128/beta-replay.npz"],
+    "resources": {"i1": {"seconds": 300, "min_free_mib": 16384}},
+    "artifacts": {"summary": "run_summary.json"}
   }
 }

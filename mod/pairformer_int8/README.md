@@ -4,6 +4,8 @@
 
 GLU 权重按输出列预量化，W8A8 输入在推理时按 pair 向量缩放。TriangleMul 的收缩按每个通道、每个沿 \(k\) 的向量缩放。整数点积累加到 INT32，再乘回两侧的 FP32 scale，按基线 dtype 输出。GLU 激活和乘法使用 Tokamax GPU 路径的舍入顺序。
 
+[实测报告](RESULTS.md)记录冻结张量误差、GPU 耗时与整模型结果。
+
 ## AF3 推理与真实张量回放
 
 以下命令在 AF3 仓库根目录运行。`prepared.json` 是带齐特征的输入，`models` 是本地 AF3 权重目录。相同输入应沿用相同的 bucket、seed、recycle、采样数和注意力实现。
@@ -33,3 +35,5 @@ GLU 权重按输出列预量化，W8A8 输入在推理时按 pair 向量缩放�
 ## i1 集群
 
 实验作业按项目 MCP 的 300 秒上限登记。`pairformer-int8-capture` 用准备好的 θ 输入抓取真实 BF16 张量。`pairformer-int8-bench` 读取实验目录的 `replay.npz` 并输出误差和同步计时。`pairformer-int8-inference` 每次在同一个 θ 输入上运行一个消融或 BF16 对照。完整 θ 单样本比较是整模型冒烟，筛选验收以短肽库的配对排名为准。
+
+补充模板 `pairformer-int8-beta-capture` 与 `pairformer-int8-beta-bench` 用 β 的第 16 层和 bucket 512 重复三项回放。

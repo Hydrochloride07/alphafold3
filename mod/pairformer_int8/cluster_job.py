@@ -19,6 +19,9 @@ def main():
     parser.add_argument('--case', type=Path, help='Prepared AF3 input for capture or inference')
     parser.add_argument('--mode', default='bf16')
     parser.add_argument('--input-kind', choices=('synthetic', 'replay'), default='replay')
+    parser.add_argument('--bucket', type=int, default=128)
+    parser.add_argument('--capture-layer', type=int, default=0)
+    parser.add_argument('--replay-file', type=Path, default=BUNDLE / 'replay.npz')
     args = parser.parse_args()
 
     output = args.output_dir.resolve()
@@ -34,8 +37,8 @@ def main():
     }
     if args.task == 'bench':
         input_flags = (
-            ['--synthetic', '--tokens=128'] if args.input_kind == 'synthetic'
-            else [f'--replay-npz={BUNDLE / "replay.npz"}']
+            ['--synthetic', f'--tokens={args.bucket}'] if args.input_kind == 'synthetic'
+            else [f'--replay-npz={args.replay_file.resolve(strict=True)}']
         )
         subprocess.run([
             str(python), '-B', str(BUNDLE / 'scripts/bench_pairformer_int8.py'),
@@ -51,13 +54,15 @@ def main():
         parser.error('Capture uses BF16 mode')
     report = output / 'run_summary.json'
     prediction_dir = output / 'predictions'
-    capture_flags = (f'--capture-replay={output / "replay.npz"}',) if args.task == 'capture' else ()
+    capture_flags = (
+        f'--capture-replay={output / "replay.npz"}', f'--capture-layer={args.capture_layer}',
+    ) if args.task == 'capture' else ()
     subprocess.run([
         str(python), '-B', str(BUNDLE / 'scripts/run_af3_pairformer_int8.py'),
         f'--mode={args.mode}', f'--report={report}', *capture_flags, '--',
         f'--json_path={case}', f'--model_dir={runtime / "model"}',
         f'--output_dir={prediction_dir}', '--jax_backend=gpu',
-        '--run_data_pipeline=false', '--buckets=128', '--num_recycles=1',
+        '--run_data_pipeline=false', f'--buckets={args.bucket}', '--num_recycles=1',
         '--num_diffusion_samples=1', '--flash_attention_implementation=triton',
     ], env=env, check=True)
     rankings = list(prediction_dir.glob('*/*_ranking_scores.csv'))
