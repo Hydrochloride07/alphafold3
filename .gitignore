@@ -18,7 +18,7 @@ __pycache__/
 /src/alphafold3/constants/converters/chemical_component_sets.msgpack
 
 /build/
-/tests/pxmeter/data/
+/tests/pxmeter/
 
 /AGENTS.md
 /CLUSTER.md
