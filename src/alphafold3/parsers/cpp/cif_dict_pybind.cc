@@ -19,11 +19,13 @@
 
 #include <Python.h>
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <limits>
 #include <memory>
+#include <optional>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -53,68 +55,64 @@ namespace {
 namespace py = pybind11;
 
 template <typename Item, typename ForEach>
-bool GatherArray(size_t num_dims, npy_intp* shape_array, npy_intp* stride_array,
-                 const char* data, absl::Span<const std::string> values,
-                 ForEach&& for_each_cb) {
-  if (num_dims == 1) {
-    const npy_intp shape = shape_array[0];
-    const npy_intp stride = stride_array[0];
-    for (size_t i = 0; i < shape; ++i) {
+bool GatherArray(size_t num_dims, const npy_intp* shape_array,
+                 const npy_intp* stride_array, const char* data,
+                 absl::Span<const std::string> values,
+                 const ForEach& for_each_cb, std::string& index_error) {
+  if (num_dims <= 1) {
+    const npy_intp shape = num_dims == 1 ? shape_array[0] : 1;
+    const npy_intp stride = num_dims == 1 ? stride_array[0] : 0;
+    for (npy_intp i = 0; i < shape; ++i) {
       Item index;
       std::memcpy(&index, data + stride * i, sizeof(Item));
-      if (index < 0 || index >= values.size()) {
-        PyErr_SetString(PyExc_IndexError,
-                        absl::StrCat("index ", index,
-                                     " is out of bounds for column with size ",
-                                     values.size())
-                            .c_str());
+      if (index < 0 || static_cast<size_t>(index) >= values.size()) {
+        index_error = absl::StrCat("index ", index,
+                                   " is out of bounds for column with size ",
+                                   values.size());
         return false;
       }
       if (!for_each_cb(values[index])) {
         return false;
       }
     }
-  } else if (num_dims == 0) {
-    Item index;
-    std::memcpy(&index, data, sizeof(Item));
-    if (index < 0 || index >= values.size()) {
-      PyErr_SetString(
-          PyExc_IndexError,
-          absl::StrCat("index ", index,
-                       " is out of bounds for column with size ", values.size())
-              .c_str());
+    return true;
+  }
+  const npy_intp shape = shape_array[0];
+  const npy_intp stride = stride_array[0];
+  for (npy_intp i = 0; i < shape; ++i) {
+    if (!GatherArray<Item>(num_dims - 1, shape_array + 1, stride_array + 1,
+                           data + stride * i, values, for_each_cb,
+                           index_error)) {
       return false;
-    }
-    if (!for_each_cb(values[index])) {
-      return false;
-    }
-  } else {
-    const npy_intp shape = shape_array[0];
-    const npy_intp stride = stride_array[0];
-    for (size_t i = 0; i < shape; ++i) {
-      if (!GatherArray<Item>(num_dims - 1, shape_array + 1, stride_array + 1,
-                             data + stride * i, values, for_each_cb)) {
-        return false;
-      }
     }
   }
   return true;
 }
 
-template <typename Size, typename ForEach>
+template <bool kReleaseGil = false, typename Size, typename ForEach>
 bool Gather(PyObject* gather, absl::Span<const std::string> values,
-            Size&& size_cb, ForEach&& for_each_cb) {
+            Size&& size_cb, const ForEach& for_each_cb) {
+  auto run_loop = [](auto&& fn) {
+    if constexpr (kReleaseGil) {
+      py::gil_scoped_release gil_release;
+      return fn();
+    } else {
+      return fn();
+    }
+  };
   if (gather == Py_None) {
     npy_intp dim = static_cast<npy_intp>(values.size());
     if (!size_cb(absl::MakeSpan(&dim, 1))) {
       return false;
     }
-    for (const std::string& v : values) {
-      if (!for_each_cb(v)) {
-        return false;
+    return run_loop([&] {
+      for (const std::string& v : values) {
+        if (!for_each_cb(v)) {
+          return false;
+        }
       }
-    }
-    return true;
+      return true;
+    });
   }
   if (PySlice_Check(gather)) {
     Py_ssize_t start, stop, step, slice_length;
@@ -126,66 +124,49 @@ bool Gather(PyObject* gather, absl::Span<const std::string> values,
     if (!size_cb(absl::MakeSpan(&dim, 1))) {
       return false;
     }
-    for (size_t i = 0; i < slice_length; ++i) {
-      if (!for_each_cb(values[start + i * step])) {
-        return false;
+    return run_loop([&] {
+      for (Py_ssize_t i = 0; i < slice_length; ++i) {
+        if (!for_each_cb(values[start + i * step])) {
+          return false;
+        }
       }
-    }
-    return true;
+      return true;
+    });
   }
   if (PyArray_Check(gather)) {
     PyArrayObject* gather_array = reinterpret_cast<PyArrayObject*>(gather);
-    auto shape =
-        absl::MakeSpan(PyArray_DIMS(gather_array), PyArray_NDIM(gather_array));
+    const int ndim = PyArray_NDIM(gather_array);
+    const npy_intp* shape = PyArray_DIMS(gather_array);
+    const npy_intp* strides = PyArray_STRIDES(gather_array);
+    const char* bytes = PyArray_BYTES(gather_array);
+    auto gather_typed = [&](auto item_tag) {
+      using Item = decltype(item_tag);
+      if (!size_cb(absl::MakeSpan(shape, ndim))) {
+        return false;
+      }
+      std::string index_error;
+      const bool ok = run_loop([&] {
+        return GatherArray<Item>(ndim, shape, strides, bytes, values,
+                                 for_each_cb, index_error);
+      });
+      if (!ok && !index_error.empty()) {
+        PyErr_SetString(PyExc_IndexError, index_error.c_str());
+      }
+      return ok;
+    };
     switch (PyArray_TYPE(gather_array)) {
       case NPY_INT16:
-        if (!size_cb(shape)) {
-          return false;
-        }
-        return GatherArray<std::int16_t>(shape.size(), shape.data(),
-                                         PyArray_STRIDES(gather_array),
-                                         PyArray_BYTES(gather_array), values,
-                                         std::forward<ForEach>(for_each_cb));
+        return gather_typed(int16_t{});
       case NPY_UINT16:
-        if (!size_cb(shape)) {
-          return false;
-        }
-        return GatherArray<std::uint16_t>(shape.size(), shape.data(),
-                                          PyArray_STRIDES(gather_array),
-                                          PyArray_BYTES(gather_array), values,
-                                          std::forward<ForEach>(for_each_cb));
+        return gather_typed(uint16_t{});
       case NPY_INT32:
-        if (!size_cb(shape)) {
-          return false;
-        }
-        return GatherArray<std::int32_t>(shape.size(), shape.data(),
-                                         PyArray_STRIDES(gather_array),
-                                         PyArray_BYTES(gather_array), values,
-                                         std::forward<ForEach>(for_each_cb));
+        return gather_typed(int32_t{});
       case NPY_UINT32:
-        if (!size_cb(shape)) {
-          return false;
-        }
-        return GatherArray<std::uint32_t>(shape.size(), shape.data(),
-                                          PyArray_STRIDES(gather_array),
-                                          PyArray_BYTES(gather_array), values,
-                                          std::forward<ForEach>(for_each_cb));
+        return gather_typed(uint32_t{});
       case NPY_INT64:
-        if (!size_cb(shape)) {
-          return false;
-        }
-        return GatherArray<std::int64_t>(shape.size(), shape.data(),
-                                         PyArray_STRIDES(gather_array),
-                                         PyArray_BYTES(gather_array), values,
-                                         std::forward<ForEach>(for_each_cb));
+        return gather_typed(int64_t{});
       case NPY_UINT64:
-        if (!size_cb(shape)) {
-          return false;
-        }
-        return GatherArray<std::uint64_t>(shape.size(), shape.data(),
-                                          PyArray_STRIDES(gather_array),
-                                          PyArray_BYTES(gather_array), values,
-                                          std::forward<ForEach>(for_each_cb));
+        return gather_typed(uint64_t{});
       default:
         PyErr_SetString(PyExc_TypeError, "Unsupported NumPy array type.");
         return false;
@@ -196,47 +177,83 @@ bool Gather(PyObject* gather, absl::Span<const std::string> values,
   return false;
 }
 
+// Max initial bucket reservation for string deduplication in ConvertStrings.
+constexpr size_t kMaxInitialStringDedupReserve = 512;
+
 // Creates a NumPy array of objects of given strings. Reusing duplicates where
 // possible.
 PyObject* ConvertStrings(PyObject* gather, PyArray_Descr* type,
                          absl::Span<const std::string> values) {
+  py::object type_owner =
+      py::reinterpret_steal<py::object>(reinterpret_cast<PyObject*>(type));
   absl::flat_hash_map<absl::string_view, PyObject*> existing;
+  absl::string_view last_value;
+  PyObject* last_obj = nullptr;
 
   PyObject* ret = nullptr;
-  PyObject** dst;
+  PyObject** dst = nullptr;
+  npy_intp total_size = 0;
   if (Gather(
           gather, values,
-          [&dst, &ret, type](absl::Span<const npy_intp> size) {
+          [&dst, &existing, &ret, &total_size,
+           &type_owner](absl::Span<const npy_intp> size) {
             ret = PyArray_NewFromDescr(
                 /*subtype=*/&PyArray_Type,
-                /*type=*/type,
+                /*type=*/
+                reinterpret_cast<PyArray_Descr*>(type_owner.release().ptr()),
                 /*nd=*/size.size(),
                 /*dims=*/size.data(),
                 /*strides=*/nullptr,
                 /*data=*/nullptr,
                 /*flags=*/0,
                 /*obj=*/nullptr);
-            dst = static_cast<PyObject**>(
-                PyArray_DATA(reinterpret_cast<PyArrayObject*>(ret)));
+            if (ret == nullptr) {
+              return false;
+            }
+            auto* arr = reinterpret_cast<PyArrayObject*>(ret);
+            total_size = PyArray_SIZE(arr);
+            dst = static_cast<PyObject**>(PyArray_DATA(arr));
+            if (total_size > 1) {
+              existing.reserve(std::min<size_t>(static_cast<size_t>(total_size),
+                                                kMaxInitialStringDedupReserve));
+            }
             return true;
           },
-          [&dst, &existing](absl::string_view value) {
+          [&dst, &existing, &last_value, &last_obj,
+           &total_size](absl::string_view value) {
+            if (total_size <= 1) {
+              PyObject* obj =
+                  PyUnicode_FromStringAndSize(value.data(), value.size());
+              if (obj == nullptr) {
+                return false;
+              }
+              *dst++ = obj;
+              return true;
+            }
+            if (last_obj != nullptr && value == last_value) {
+              Py_INCREF(last_obj);
+              *dst++ = last_obj;
+              return true;
+            }
             auto [it, inserted] = existing.emplace(value, nullptr);
             if (inserted) {
               it->second =
                   PyUnicode_FromStringAndSize(value.data(), value.size());
-              PyUnicode_InternInPlace(&it->second);
+              if (it->second == nullptr) {
+                return false;
+              }
             } else {
               Py_INCREF(it->second);
             }
-            *dst++ = it->second;
+            last_value = value;
+            last_obj = it->second;
+            *dst++ = last_obj;
             return true;
           })) {
     return ret;
-  } else {
-    Py_XDECREF(ret);
-    return nullptr;
   }
+  Py_XDECREF(ret);
+  return nullptr;
 }
 
 // Creates NumPy array with given dtype given specified converter.
@@ -247,41 +264,90 @@ PyObject* ConvertStrings(PyObject* gather, PyArray_Descr* type,
 template <typename T, typename C>
 inline PyObject* Convert(PyObject* gather, PyArray_Descr* type,
                          absl::Span<const std::string> values, C&& converter) {
+  py::object type_owner =
+      py::reinterpret_steal<py::object>(reinterpret_cast<PyObject*>(type));
   py::object ret;
-  T* dst;
-  if (Gather(
+  T* dst = nullptr;
+  std::optional<std::string> bad_value;
+  if (Gather</*kReleaseGil=*/true>(
           gather, values,
-          [&dst, &ret, type](absl::Span<const npy_intp> size) {
+          [&dst, &ret, &type_owner](absl::Span<const npy_intp> size) {
             // Construct uninitialised NumPy array of type T.
             ret = py::reinterpret_steal<py::object>(PyArray_NewFromDescr(
                 /*subtype=*/&PyArray_Type,
-                /*type=*/type,
+                /*type=*/
+                reinterpret_cast<PyArray_Descr*>(type_owner.release().ptr()),
                 /*nd=*/size.size(),
                 /*dims=*/size.data(),
                 /*strides=*/nullptr,
                 /*data=*/nullptr,
                 /*flags=*/0,
                 /*obj=*/nullptr));
-
+            if (!ret) {
+              return false;
+            }
             dst = static_cast<T*>(
                 PyArray_DATA(reinterpret_cast<PyArrayObject*>(ret.ptr())));
             return true;
           },
-          [&dst, &converter](const std::string& value) {
+          [&dst, &converter, &bad_value](const std::string& value) {
             if (!converter(value, dst++)) {
-              PyErr_SetString(PyExc_ValueError, value.c_str());
+              bad_value = value;
               return false;
             }
             return true;
           })) {
     return ret.release().ptr();
   }
+  if (bad_value) {
+    PyErr_SetString(PyExc_ValueError, bad_value->c_str());
+  }
   return nullptr;
+}
+
+// Fast path for exact <=9-char fixed-point decimals; falls back to Abseil.
+template <typename T>
+bool ParseFloat(absl::string_view str, T* value) {
+  if (str == ".") {
+    *value = std::numeric_limits<T>::quiet_NaN();
+    return true;
+  }
+  const bool neg = !str.empty() && str[0] == '-';
+  const absl::string_view body = neg ? str.substr(1) : str;
+  if (!body.empty() && body.size() <= 9 && body != ".") {
+    uint32_t mantissa = 0;
+    size_t dot_tail = 0;
+    size_t i = 0;
+    for (; i < body.size(); ++i) {
+      if (const uint32_t digit = static_cast<uint8_t>(body[i]) - uint32_t{'0'};
+          digit <= 9) {
+        mantissa = mantissa * 10 + digit;
+      } else if (body[i] == '.' && dot_tail == 0) {
+        dot_tail = body.size() - i;
+      } else {
+        break;
+      }
+    }
+    if (i == body.size() &&
+        (std::is_same_v<T, double> ||
+         mantissa <= (uint32_t{1} << std::numeric_limits<float>::digits))) {
+      // Index 0 = integer, 1 = trailing '.', k = k - 1 fractional digits.
+      static constexpr T kPow10[] = {1,   1,   10,  1e2, 1e3,
+                                     1e4, 1e5, 1e6, 1e7, 1e8};
+      const T abs_val = static_cast<T>(mantissa) / kPow10[dot_tail];
+      *value = neg ? -abs_val : abs_val;
+      return true;
+    }
+  }
+  if constexpr (std::is_same_v<T, float>) {
+    return absl::SimpleAtof(str, value);
+  } else {
+    return absl::SimpleAtod(str, value);
+  }
 }
 
 PyObject* CifDictGetArray(const CifDict& self, absl::string_view key,
                           PyObject* dtype, PyObject* gather) {
-  import_array();
   PyArray_Descr* type = nullptr;
   if (dtype == Py_None) {
     type = PyArray_DescrFromType(NPY_OBJECT);
@@ -293,10 +359,14 @@ PyObject* CifDictGetArray(const CifDict& self, absl::string_view key,
   auto entry = self.dict()->find(key);
   if (entry == self.dict()->end()) {
     Py_DECREF(type);
-    PyErr_SetObject(PyExc_KeyError,
-                    PyUnicode_FromStringAndSize(key.data(), key.size()));
+    py::str key_obj(key.data(), key.size());
+    PyErr_SetObject(PyExc_KeyError, key_obj.ptr());
     return nullptr;
   }
+
+  auto float_convert = [](absl::string_view str, auto* value) {
+    return ParseFloat(str, value);
+  };
 
   auto int_convert = [](absl::string_view str, auto* value) {
     return absl::SimpleAtoi(str, value);
@@ -319,23 +389,9 @@ PyObject* CifDictGetArray(const CifDict& self, absl::string_view key,
 
   switch (type->type_num) {
     case NPY_DOUBLE:
-      return Convert<double>(
-          gather, type, values, [](absl::string_view str, double* value) {
-            if (str == ".") {
-              *value = std::numeric_limits<double>::quiet_NaN();
-              return true;
-            }
-            return absl::SimpleAtod(str, value);
-          });
+      return Convert<double>(gather, type, values, float_convert);
     case NPY_FLOAT:
-      return Convert<float>(
-          gather, type, values, [](absl::string_view str, float* value) {
-            if (str == ".") {
-              *value = std::numeric_limits<float>::quiet_NaN();
-              return true;
-            }
-            return absl::SimpleAtof(str, value);
-          });
+      return Convert<float>(gather, type, values, float_convert);
     case NPY_INT8:
       return Convert<int8_t>(gather, type, values, int_convert_bounded);
     case NPY_INT16:
@@ -378,6 +434,9 @@ PyObject* CifDictGetArray(const CifDict& self, absl::string_view key,
 }  // namespace
 
 void RegisterModuleCifDict(pybind11::module m) {
+  if (_import_array() < 0) {
+    throw py::error_already_set();
+  }
   using Value = std::vector<std::string>;
   static absl::NoDestructor<std::vector<std::string>> empty_values;
 
@@ -401,7 +460,7 @@ void RegisterModuleCifDict(pybind11::module m) {
         }
         return *std::move(tokens);
       },
-      py::arg("cif_string"));
+      py::arg("cif_string"), py::call_guard<py::gil_scoped_release>());
 
   m.def("split_line", [](absl::string_view line) {
     absl::StatusOr<std::vector<absl::string_view>> tokens = SplitLine(line);
@@ -414,7 +473,11 @@ void RegisterModuleCifDict(pybind11::module m) {
   m.def(
       "parse_multi_data_cif",
       [](absl::string_view cif_string) {
-        auto result = ParseMultiDataCifDict(cif_string);
+        absl::StatusOr<absl::flat_hash_map<std::string, CifDict>> result;
+        {
+          py::gil_scoped_release gil_release;
+          result = ParseMultiDataCifDict(cif_string);
+        }
         if (!result.ok()) {
           throw py::value_error(result.status().ToString());
         }
@@ -668,6 +731,22 @@ void RegisterModuleCifDict(pybind11::module m) {
       .def(
           "items", [](const CifDict& self) { return ItemView{self}; },
           "Returns an iterable view of the map's items.");
+
+  // Pre-register pybind11's module-local iterator types during single-threaded
+  // module initialization. In free-threaded Python 3.14+, lazy registration in
+  // `py::detail::make_iterator_impl` records `type_info` in
+  // `local_internals.registered_types_cpp` before `.def("__iter__", ...)` and
+  // `.def("__next__", ...)` finish setting type attributes; if `TYPE_LOCK`
+  // contends inside `type_setattro`, `_PyCriticalSection_SuspendAll` unlocks
+  // `internals.mutex` and lets concurrent threads observe a partially
+  // initialized `iterator` type (`tp_iternext == nullptr`).
+  const CifDict empty_cif_dict(CifDict::Dict{});
+  (void)py::make_iterator(empty_cif_dict.dict()->begin(),
+                          empty_cif_dict.dict()->end());
+  (void)py::make_key_iterator(empty_cif_dict.dict()->begin(),
+                              empty_cif_dict.dict()->end());
+  (void)py::make_value_iterator(empty_cif_dict.dict()->begin(),
+                                empty_cif_dict.dict()->end());
 }
 
 }  // namespace alphafold3

@@ -24,28 +24,34 @@
 #include "alphafold3/parsers/cpp/cif_dict_pybind.h"
 #include "alphafold3/parsers/cpp/fasta_iterator_pybind.h"
 #include "alphafold3/parsers/cpp/msa_conversion_pybind.h"
-#include "alphafold3/structure/cpp/aggregation_pybind.h"
+#include "alphafold3/structure/cpp/indexing_pybind.h"
 #include "alphafold3/structure/cpp/membership_pybind.h"
 #include "alphafold3/structure/cpp/mmcif_atom_site_pybind.h"
 #include "alphafold3/structure/cpp/mmcif_layout_pybind.h"
 #include "alphafold3/structure/cpp/mmcif_struct_conn_pybind.h"
 #include "alphafold3/structure/cpp/mmcif_utils_pybind.h"
 #include "alphafold3/structure/cpp/string_array_pybind.h"
+#include "pybind11/attr.h"
 #include "pybind11/pybind11.h"
 
 namespace alphafold3 {
 namespace {
 
 // Include all modules as submodules to simplify building.
+#if PYBIND11_VERSION_MAJOR > 2 || \
+    (PYBIND11_VERSION_MAJOR == 2 && PYBIND11_VERSION_MINOR >= 13)
+PYBIND11_MODULE(cpp, m, pybind11::mod_gil_not_used()) {
+#else
 PYBIND11_MODULE(cpp, m) {
+#endif
   RegisterModuleCifDict(m.def_submodule("cif_dict"));
   RegisterModuleFastaIterator(m.def_submodule("fasta_iterator"));
   RegisterModuleMsaConversion(m.def_submodule("msa_conversion"));
   RegisterModuleMmcifLayout(m.def_submodule("mmcif_layout"));
   RegisterModuleMmcifStructConn(m.def_submodule("mmcif_struct_conn"));
+  RegisterModuleIndexing(m.def_submodule("indexing"));
   RegisterModuleMembership(m.def_submodule("membership"));
   RegisterModuleMmcifUtils(m.def_submodule("mmcif_utils"));
-  RegisterModuleAggregation(m.def_submodule("aggregation"));
   RegisterModuleStringArray(m.def_submodule("string_array"));
   RegisterModuleMmcifAtomSite(m.def_submodule("mmcif_atom_site"));
   RegisterModuleJsonSerialize(m.def_submodule("json_serialize"));
