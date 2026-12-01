@@ -56,7 +56,3 @@ A100 上使用同一份准备好的 θ 输入、bucket 128、seed 1、1 次 recy
 | Transition W8A8 | 0.831060188 | -0.000018064 | `6ee1fb8a-6fcd-47f9-acd9-05a92088d0ec` |
 | TriangleMul GLU W8A8 | 0.830747153 | -0.000331100 | `6520d39e-d3b3-4403-9d91-9f30501028ff` |
 | TriangleMul 收缩 A8A8 | 0.828699700 | -0.002378552 | `e06e8a57-504a-4e5b-a321-c8661173bbc5` |
-
-## 短肽库筛选验收
-
-待取得同一固定主结构的候选库输入，以及正式 K 和召回门槛。当前记录覆盖冻结算子误差、A100 耗时和单个 θ 输入的整模型结果。候选排名验证使用 `scripts/evaluate_pairformer_screening.py`。
