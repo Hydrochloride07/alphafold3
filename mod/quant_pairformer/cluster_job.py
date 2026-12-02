@@ -10,8 +10,22 @@ import subprocess
 import tarfile
 
 
+_RUN_IN_RELEASE = """\
+import runpy
+import sys
+from pathlib import Path
+
+sys.argv = sys.argv[1:]
+sys.path.insert(0, str(Path(sys.argv[0]).parent))
+sys.meta_path[:] = [finder for finder in sys.meta_path
+                    if type(finder).__module__ != '_editable_skbc_alphafold3']
+runpy.run_path(sys.argv[0], run_name='__main__')
+"""
+
+
 def _run(python, root, env, program, arguments, *, prefix=()):
-    command = [*prefix, str(python), "-BS", str(root / program), *map(str, arguments)]
+    # Keep the deployed environment's .pth dependencies and drop its AF3 source redirector.
+    command = [*prefix, str(python), "-B", "-c", _RUN_IN_RELEASE, str(root / program), *map(str, arguments)]
     subprocess.run(command, cwd=root, env=env, check=True)
 
 
@@ -41,10 +55,12 @@ def main():
     runtime = args.runtime.resolve(strict=True)
     output = args.output_dir.absolute()
     output.mkdir(parents=True, exist_ok=False)
-    site, = (runtime / ".venv/lib").glob("python*/site-packages")
+    package_path = [str(root / "src"), str(root)]
+    if os.environ.get("PYTHONPATH"):
+        package_path.append(os.environ["PYTHONPATH"])
     env = {
         **os.environ,
-        "PYTHONPATH": os.pathsep.join(map(str, (root / "src", root, site))),
+        "PYTHONPATH": os.pathsep.join(package_path),
         "JAX_PLATFORMS": "cpu" if args.task == "prepare" else "cuda",
         "XLA_PYTHON_CLIENT_PREALLOCATE": "false",
         "PYTHONUNBUFFERED": "1",
