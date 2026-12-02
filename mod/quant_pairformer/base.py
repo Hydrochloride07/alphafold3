@@ -28,7 +28,13 @@ def _step(peak):
 
 
 def _round_int8(values):
-    return jnp.clip(jnp.rint(values), -127, 127).astype(jnp.int8)
+    # JAX 0.10.2 Pallas/Triton has no lowering for lax.round.
+    clipped = jnp.clip(values, -127, 127)
+    lower = jnp.floor(clipped)
+    integer = lower.astype(jnp.int32)
+    fraction = clipped - lower
+    up = (fraction > 0.5) | ((fraction == 0.5) & ((integer & 1) != 0))
+    return (integer + up.astype(jnp.int32)).astype(jnp.int8)
 
 
 def pack_weights(weights, *, group_size, scales=None):

@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "cohort_id": "flashpairformer-public-protein-assembly1-v1",
+  "assembly_source": {
+    "kind": "rcsb_pre_expanded_assembly_mmcif",
+    "url_template": "https://files.rcsb.org/download/{pdb_id}-assembly{assembly_id}.cif.gz"
+  },
+  "cases": [
+    {
+      "pdb_id": "1LYZ",
+      "assembly_id": "1",
+      "split": "calibration",
+      "expected_tokens": 129,
+      "stratum": "<256",
+      "mmcif_sha256": "11ee796eb2b78fbef0e31fadb81358ad2029021c82cdedd83b20271acb8cfc11",
+      "mmcif_url": "https://files.rcsb.org/download/1LYZ-assembly1.cif.gz"
+    },
+    {
+      "pdb_id": "1A6M",
+      "assembly_id": "1",
+      "split": "calibration",
+      "expected_tokens": 151,
+      "stratum": "<256",
+      "mmcif_sha256": "58842d57a0c67a88fb8674f81ad9ed0d1eac949bc3d8f250806ef52d41bfdc00",
+      "mmcif_url": "https://files.rcsb.org/download/1A6M-assembly1.cif.gz"
+    },
+    {
+      "pdb_id": "1RHD",
+      "assembly_id": "1",
+      "split": "calibration",
+      "expected_tokens": 293,
+      "stratum": "256-511",
+      "mmcif_sha256": "01d0892a885443508f78c30fc04837f1ac790b81c911c242aef333342b8cd797",
+      "mmcif_url": "https://files.rcsb.org/download/1RHD-assembly1.cif.gz"
+    },
+    {
+      "pdb_id": "1ACB",
+      "assembly_id": "1",
+      "split": "calibration",
+      "expected_tokens": 315,
+      "stratum": "256-511",
+      "mmcif_sha256": "de023cc2f5daae8a6b5af4eb82922a759370b7daf33dda60beb22d634c71470b",
+      "mmcif_url": "https://files.rcsb.org/download/1ACB-assembly1.cif.gz"
+    },
+    {
+      "pdb_id": "1AO6",
+      "assembly_id": "1",
+      "split": "calibration",
+      "expected_tokens": 585,
+      "stratum": "512-799",
+      "mmcif_sha256": "28fbe72920ec489828e7565b7f8df96b6c98cd3680815058f0e8c4b65909fd37",
+      "mmcif_url": "https://files.rcsb.org/download/1AO6-assembly1.cif.gz"
+    },
+    {
+      "pdb_id": "1STP",
+      "assembly_id": "1",
+      "split": "calibration",
+      "expected_tokens": 636,
+      "stratum": "512-799",
+      "mmcif_sha256": "32b75c8bfbdf8b9827d23fc9abfba97189bcedcdf5e0ba4fab8e56ae443290a6",
+      "mmcif_url": "https://files.rcsb.org/download/1STP-assembly1.cif.gz"
+    },
+    {
+      "pdb_id": "1UBQ",
+      "assembly_id": "1",
+      "split": "holdout",
+      "expected_tokens": 76,
+      "stratum": "<256",
+      "mmcif_sha256": "c2fa4ec829b30c050be9c24efbeb30c6c91961dbaa1ce2aabb3abadfb38db590",
+      "mmcif_url": "https://files.rcsb.org/download/1UBQ-assembly1.cif.gz"
+    },
+    {
+      "pdb_id": "1AKE",
+      "assembly_id": "1",
+      "split": "holdout",
+      "expected_tokens": 214,
+      "stratum": "<256",
+      "mmcif_sha256": "2272596ccf2095f8a21d8edb894c65969a0b204cafa2dfc1c0fe9d3ece576ed7",
+      "mmcif_url": "https://files.rcsb.org/download/1AKE-assembly1.cif.gz"
+    },
+    {
+      "pdb_id": "1YPI",
+      "assembly_id": "1",
+      "split": "holdout",
+      "expected_tokens": 494,
+      "stratum": "256-511",
+      "mmcif_sha256": "51a40b48a4eb63cea42c76e7e632af4677d68f9d5b7139b547cc05d827dc46e3",
+      "mmcif_url": "https://files.rcsb.org/download/1YPI-assembly1.cif.gz"
+    },
+    {
+      "pdb_id": "1DPJ",
+      "assembly_id": "1",
+      "split": "holdout",
+      "expected_tokens": 362,
+      "stratum": "256-511",
+      "mmcif_sha256": "fb2a4b62c8f5fd4235721d0f3247dc5b062f5c0383bdb50d97e892e2e1e83e9a",
+      "mmcif_url": "https://files.rcsb.org/download/1DPJ-assembly1.cif.gz"
+    },
+    {
+      "pdb_id": "1GZX",
+      "assembly_id": "1",
+      "split": "holdout",
+      "expected_tokens": 574,
+      "stratum": "512-799",
+      "mmcif_sha256": "2f3b692f2cb2b13eca56268a63d9b0cc7a16d22dbf283977612e72259a0c2c86",
+      "mmcif_url": "https://files.rcsb.org/download/1GZX-assembly1.cif.gz"
+    },
+    {
+      "pdb_id": "2HAV",
+      "assembly_id": "1",
+      "split": "holdout",
+      "expected_tokens": 676,
+      "stratum": "512-799",
+      "mmcif_sha256": "c941d5cde618fe9445536be5767417556dc77a61e2c835113764419ced226ae0",
+      "mmcif_url": "https://files.rcsb.org/download/2HAV-assembly1.cif.gz"
+    }
+  ]
+}
