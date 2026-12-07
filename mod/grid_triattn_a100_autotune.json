@@ -1,0 +1,528 @@
+{
+  "version": 1,
+  "graph": "default",
+  "measurement": "dense synchronized JAX call P50",
+  "max_outer_rows": 256,
+  "commit": "5d1064972059c7280aad8c4e570b2f06c3f76581",
+  "upstream_commit": "7e27bf3314ee934365a0b7a88c928f522be12a4c",
+  "visible_gpu": "GPU-ba5bf518-ae78-ee84-128f-fd3a20197ff5",
+  "xla_flags": "",
+  "prefix_kernel_sha256": "7ef245951f9fe32f92d3008b03a96a9127c25cd4ce543a0b744de9fc819e0cf9",
+  "grouped_kernel_sha256": "af4c49da5f8ae5b1c5db2c81602996dbe9cb5a40cbd102fe299ebaf764f0bf63",
+  "architecture": "sm80",
+  "dtype": "bfloat16",
+  "device": "NVIDIA A100 80GB PCIe",
+  "jax": "0.10.2",
+  "entries": [
+    {
+      "bucket": 128,
+      "heads": 4,
+      "depth": 16,
+      "configuration": {
+        "kind": "prefix",
+        "bq": 64,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "grid_order": "legacy"
+      },
+      "winner": "legacy-bq64-bk64-w4-s3",
+      "p50_ms": 0.086672,
+      "flash_p50_ms": 0.093278,
+      "run_id": "89a77e45-86f4-4c63-a513-b632f64a00af"
+    },
+    {
+      "bucket": 128,
+      "heads": 4,
+      "depth": 32,
+      "configuration": {
+        "kind": "prefix",
+        "bq": 64,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "grid_order": "legacy"
+      },
+      "winner": "legacy-bq64-bk64-w4-s3",
+      "p50_ms": 0.090439,
+      "flash_p50_ms": 0.094047,
+      "run_id": "89a77e45-86f4-4c63-a513-b632f64a00af"
+    },
+    {
+      "bucket": 256,
+      "heads": 4,
+      "depth": 16,
+      "configuration": {
+        "kind": "prefix",
+        "bq": 128,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "grid_order": "row-local"
+      },
+      "winner": "rowlocal-bq128-bk64-w4-s3",
+      "p50_ms": 0.157771,
+      "flash_p50_ms": 0.187049,
+      "run_id": "f989c0ee-0d15-4136-99e5-85843ba96e54"
+    },
+    {
+      "bucket": 256,
+      "heads": 4,
+      "depth": 32,
+      "configuration": {
+        "kind": "prefix",
+        "bq": 128,
+        "bk": 32,
+        "warps": 4,
+        "stages": 3,
+        "grid_order": "head-fast"
+      },
+      "winner": "headfast-bq128-bk32-w4-s3",
+      "p50_ms": 0.17884,
+      "flash_p50_ms": 0.19802,
+      "run_id": "f989c0ee-0d15-4136-99e5-85843ba96e54"
+    },
+    {
+      "bucket": 384,
+      "heads": 4,
+      "depth": 16,
+      "configuration": {
+        "kind": "grouped",
+        "bq": 64,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "query_group": 2
+      },
+      "winner": "grouped-bq64-bk64-g2",
+      "p50_ms": 0.262264,
+      "flash_p50_ms": 0.316211,
+      "run_id": "aab9d520-8768-4b9b-8190-cebc3fcb6a30"
+    },
+    {
+      "bucket": 384,
+      "heads": 4,
+      "depth": 32,
+      "configuration": {
+        "kind": "grouped",
+        "bq": 64,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "query_group": 2
+      },
+      "winner": "grouped-bq64-bk64-g2",
+      "p50_ms": 0.30807,
+      "flash_p50_ms": 0.361038,
+      "run_id": "aab9d520-8768-4b9b-8190-cebc3fcb6a30"
+    },
+    {
+      "bucket": 512,
+      "heads": 4,
+      "depth": 16,
+      "configuration": {
+        "kind": "grouped",
+        "bq": 128,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "query_group": 4
+      },
+      "winner": "grouped-bq128-bk64-g4",
+      "p50_ms": 0.392397,
+      "flash_p50_ms": 0.497854,
+      "run_id": "14e48b4a-1c2c-4d5c-bda3-b84d6a606d47"
+    },
+    {
+      "bucket": 512,
+      "heads": 4,
+      "depth": 32,
+      "configuration": {
+        "kind": "prefix",
+        "bq": 64,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "grid_order": "legacy"
+      },
+      "winner": "legacy-bq64-bk64-w4-s3",
+      "p50_ms": 0.480812,
+      "flash_p50_ms": 0.558567,
+      "run_id": "14e48b4a-1c2c-4d5c-bda3-b84d6a606d47"
+    },
+    {
+      "bucket": 768,
+      "heads": 4,
+      "depth": 16,
+      "configuration": {
+        "kind": "grouped",
+        "bq": 64,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "query_group": 4
+      },
+      "winner": "grouped-bq64-bk64-g4",
+      "p50_ms": 0.817806,
+      "flash_p50_ms": 0.977613,
+      "run_id": "689dc962-166f-4ccc-b414-980fa3f37288"
+    },
+    {
+      "bucket": 768,
+      "heads": 4,
+      "depth": 32,
+      "configuration": {
+        "kind": "prefix",
+        "bq": 64,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "grid_order": "row-local"
+      },
+      "winner": "rowlocal-bq64-bk64-w4-s3",
+      "p50_ms": 0.99162,
+      "flash_p50_ms": 1.095389,
+      "run_id": "689dc962-166f-4ccc-b414-980fa3f37288"
+    },
+    {
+      "bucket": 1024,
+      "heads": 4,
+      "depth": 16,
+      "configuration": {
+        "kind": "grouped",
+        "bq": 128,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "query_group": 4
+      },
+      "winner": "grouped-bq128-bk64-g4",
+      "p50_ms": 1.330549,
+      "flash_p50_ms": 1.565058,
+      "run_id": "71d074b4-af18-4a53-b124-62bd10305768"
+    },
+    {
+      "bucket": 1024,
+      "heads": 4,
+      "depth": 32,
+      "configuration": {
+        "kind": "prefix",
+        "bq": 128,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "grid_order": "row-local"
+      },
+      "winner": "rowlocal-bq128-bk64-w4-s3",
+      "p50_ms": 1.649232,
+      "flash_p50_ms": 1.862515,
+      "run_id": "71d074b4-af18-4a53-b124-62bd10305768"
+    },
+    {
+      "bucket": 1280,
+      "heads": 4,
+      "depth": 16,
+      "configuration": {
+        "kind": "grouped",
+        "bq": 64,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "query_group": 4
+      },
+      "winner": "grouped-bq64-bk64-g4",
+      "p50_ms": 2.148253,
+      "flash_p50_ms": 2.713293,
+      "run_id": "4d03ec10-865c-4e65-a44c-6b139120e29a"
+    },
+    {
+      "bucket": 1280,
+      "heads": 4,
+      "depth": 32,
+      "configuration": {
+        "kind": "prefix",
+        "bq": 64,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "grid_order": "row-local"
+      },
+      "winner": "rowlocal-bq64-bk64-w4-s3",
+      "p50_ms": 2.654047,
+      "flash_p50_ms": 3.253585,
+      "run_id": "4d03ec10-865c-4e65-a44c-6b139120e29a"
+    },
+    {
+      "bucket": 1536,
+      "heads": 4,
+      "depth": 16,
+      "configuration": {
+        "kind": "grouped",
+        "bq": 64,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "query_group": 8
+      },
+      "winner": "grouped-bq64-bk64-g8",
+      "p50_ms": 3.039746,
+      "flash_p50_ms": 3.700534,
+      "run_id": "ae93cfaf-142b-41c6-8f8f-f183b4e14327"
+    },
+    {
+      "bucket": 1536,
+      "heads": 4,
+      "depth": 32,
+      "configuration": {
+        "kind": "grouped",
+        "bq": 64,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "query_group": 8
+      },
+      "winner": "grouped-bq64-bk64-g8",
+      "p50_ms": 3.760874,
+      "flash_p50_ms": 4.204575,
+      "run_id": "ae93cfaf-142b-41c6-8f8f-f183b4e14327"
+    },
+    {
+      "bucket": 2048,
+      "heads": 4,
+      "depth": 16,
+      "configuration": {
+        "kind": "grouped",
+        "bq": 128,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "query_group": 8
+      },
+      "winner": "grouped-bq128-bk64-g8",
+      "p50_ms": 5.323402,
+      "flash_p50_ms": 6.49867,
+      "run_id": "d9aa47f8-84f8-4645-b5d6-7bf05f8d842b"
+    },
+    {
+      "bucket": 2048,
+      "heads": 4,
+      "depth": 32,
+      "configuration": {
+        "kind": "prefix",
+        "bq": 64,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "grid_order": "row-fast"
+      },
+      "winner": "rowfast-bq64-bk64-w4-s3",
+      "p50_ms": 7.187775,
+      "flash_p50_ms": 8.248102,
+      "run_id": "d9aa47f8-84f8-4645-b5d6-7bf05f8d842b"
+    },
+    {
+      "bucket": 2560,
+      "heads": 4,
+      "depth": 16,
+      "configuration": {
+        "kind": "grouped",
+        "bq": 64,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "query_group": 2
+      },
+      "winner": "grouped-bq64-bk64-g2",
+      "p50_ms": 8.609927,
+      "flash_p50_ms": 13.139906,
+      "run_id": "cdb1c32e-ad68-44ee-9ba1-61a26d79d3c0"
+    },
+    {
+      "bucket": 2560,
+      "heads": 4,
+      "depth": 32,
+      "configuration": {
+        "kind": "prefix",
+        "bq": 64,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "grid_order": "row-fast"
+      },
+      "winner": "rowfast-bq64-bk64-w4-s3",
+      "p50_ms": 11.296433,
+      "flash_p50_ms": 14.547893,
+      "run_id": "cdb1c32e-ad68-44ee-9ba1-61a26d79d3c0"
+    },
+    {
+      "bucket": 3072,
+      "heads": 4,
+      "depth": 16,
+      "configuration": {
+        "kind": "grouped",
+        "bq": 64,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "query_group": 2
+      },
+      "winner": "grouped-bq64-bk64-g2",
+      "p50_ms": 12.3139,
+      "flash_p50_ms": 19.721634,
+      "run_id": "55ea4905-3ab9-46c7-bb4b-5582ed3739f7"
+    },
+    {
+      "bucket": 3072,
+      "heads": 4,
+      "depth": 32,
+      "configuration": {
+        "kind": "grouped",
+        "bq": 64,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "query_group": 1
+      },
+      "winner": "grouped-bq64-bk64-g1",
+      "p50_ms": 16.186792,
+      "flash_p50_ms": 21.22933,
+      "run_id": "55ea4905-3ab9-46c7-bb4b-5582ed3739f7"
+    },
+    {
+      "bucket": 3584,
+      "heads": 4,
+      "depth": 16,
+      "configuration": {
+        "kind": "grouped",
+        "bq": 64,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "query_group": 8
+      },
+      "winner": "grouped-bq64-bk64-g8",
+      "p50_ms": 16.885171,
+      "flash_p50_ms": 27.423357,
+      "run_id": "49cf365e-488e-4573-a9c1-34d0603f6785"
+    },
+    {
+      "bucket": 3584,
+      "heads": 4,
+      "depth": 32,
+      "configuration": {
+        "kind": "grouped",
+        "bq": 64,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "query_group": 1
+      },
+      "winner": "grouped-bq64-bk64-g1",
+      "p50_ms": 22.476596,
+      "flash_p50_ms": 29.607092,
+      "run_id": "49cf365e-488e-4573-a9c1-34d0603f6785"
+    },
+    {
+      "bucket": 4096,
+      "heads": 4,
+      "depth": 16,
+      "configuration": {
+        "kind": "grouped",
+        "bq": 128,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "query_group": 1
+      },
+      "winner": "grouped-bq128-bk64-g1",
+      "p50_ms": 21.259143,
+      "flash_p50_ms": 35.389602,
+      "run_id": "ac69c4ad-c4ce-4a9b-a585-852bf56955d8"
+    },
+    {
+      "bucket": 4096,
+      "heads": 4,
+      "depth": 32,
+      "configuration": {
+        "kind": "grouped",
+        "bq": 128,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "query_group": 4
+      },
+      "winner": "grouped-bq128-bk64-g4",
+      "p50_ms": 27.154587,
+      "flash_p50_ms": 36.475532,
+      "run_id": "ac69c4ad-c4ce-4a9b-a585-852bf56955d8"
+    },
+    {
+      "bucket": 4608,
+      "heads": 4,
+      "depth": 16,
+      "configuration": {
+        "kind": "grouped",
+        "bq": 64,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "query_group": 4
+      },
+      "winner": "grouped-bq64-bk64-g4",
+      "p50_ms": 28.590004,
+      "flash_p50_ms": 46.441955,
+      "run_id": "eea4cf82-c7a8-4744-8be9-4360c1e02f77"
+    },
+    {
+      "bucket": 4608,
+      "heads": 4,
+      "depth": 32,
+      "configuration": {
+        "kind": "grouped",
+        "bq": 64,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "query_group": 4
+      },
+      "winner": "grouped-bq64-bk64-g4",
+      "p50_ms": 33.899129,
+      "flash_p50_ms": 50.050051,
+      "run_id": "eea4cf82-c7a8-4744-8be9-4360c1e02f77"
+    },
+    {
+      "bucket": 5120,
+      "heads": 4,
+      "depth": 16,
+      "configuration": {
+        "kind": "grouped",
+        "bq": 64,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "query_group": 8
+      },
+      "winner": "grouped-bq64-bk64-g8",
+      "p50_ms": 33.154712,
+      "flash_p50_ms": 56.994677,
+      "run_id": "d4564d5c-2676-441d-9de5-38ba863b92ba"
+    },
+    {
+      "bucket": 5120,
+      "heads": 4,
+      "depth": 32,
+      "configuration": {
+        "kind": "grouped",
+        "bq": 64,
+        "bk": 64,
+        "warps": 4,
+        "stages": 3,
+        "query_group": 1
+      },
+      "winner": "grouped-bq64-bk64-g1",
+      "p50_ms": 43.525855,
+      "flash_p50_ms": 58.785959,
+      "run_id": "d4564d5c-2676-441d-9de5-38ba863b92ba"
+    }
+  ]
+}
