@@ -17,6 +17,32 @@
 # if received directly from Google. Use is subject to terms of use available at
 # https://github.com/google-deepmind/alphafold3/blob/main/WEIGHTS_TERMS_OF_USE.md
 
-from collections.abc import Sequence
+from absl.testing import absltest
+from alphafold3.model.components import utils
+import jax
+import numpy as np
 
-def indices_grouped_by_value(values: Sequence[int]) -> dict[int, list[int]]: ...
+
+class UtilsTest(absltest.TestCase):
+
+  def test_remove_invalidly_typed_feats(self):
+    batch = {
+        'feat_float': np.ones(4, dtype=np.float32),
+        'feat_str': np.array('Remove me!'),
+        'feat_str2': np.array('Remove me too!', dtype=object),
+        'feat_int': np.ones(5, dtype=np.int64),
+        'feat_bool': np.array(True),
+    }
+    new_batch_dtypes = jax.tree.map(
+        lambda x: x.dtype, utils.remove_invalidly_typed_feats(batch)  # pyrefly: ignore[bad-argument-type]
+    )
+    expected_dtypes = {
+        'feat_float': np.float32,
+        'feat_int': np.int64,
+        'feat_bool': bool,
+    }
+    self.assertDictEqual(expected_dtypes, new_batch_dtypes)
+
+
+if __name__ == '__main__':
+  absltest.main()

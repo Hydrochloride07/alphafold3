@@ -1,4 +1,4 @@
-// Copyright 2024 DeepMind Technologies Limited
+// Copyright 2026 DeepMind Technologies Limited
 //
 // AlphaFold 3 source code is licensed under the Apache License, Version 2.0
 // (the "License"); you may not use this file except in compliance with the
@@ -17,15 +17,15 @@
 // if received directly from Google. Use is subject to terms of use available at
 // https://github.com/google-deepmind/alphafold3/blob/main/WEIGHTS_TERMS_OF_USE.md
 
-#ifndef ALPHAFOLD3_SRC_ALPHAFOLD3_STRUCTURE_CPP_AGGREGATION_PYBIND_H_
-#define ALPHAFOLD3_SRC_ALPHAFOLD3_STRUCTURE_CPP_AGGREGATION_PYBIND_H_
+#ifndef ALPHAFOLD3_SRC_ALPHAFOLD3_STRUCTURE_CPP_INDEXING_PYBIND_H_
+#define ALPHAFOLD3_SRC_ALPHAFOLD3_STRUCTURE_CPP_INDEXING_PYBIND_H_
 
 #include "pybind11/pybind11.h"
 
 namespace alphafold3 {
 
-void RegisterModuleAggregation(pybind11::module m);
+void RegisterModuleIndexing(pybind11::module m);
 
-}
+}  // namespace alphafold3
 
-#endif  // ALPHAFOLD3_SRC_ALPHAFOLD3_STRUCTURE_CPP_AGGREGATION_PYBIND_H_
+#endif  // ALPHAFOLD3_SRC_ALPHAFOLD3_STRUCTURE_CPP_INDEXING_PYBIND_H_
