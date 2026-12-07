@@ -1,0 +1,141 @@
+"""Run flash_pairformer PDB harness with Flash or measured Grid autotune."""
+
+import argparse
+import sys
+from collections import Counter
+from contextlib import ExitStack
+from pathlib import Path
+import time
+from unittest.mock import patch as override
+
+import numpy as np
+import run_pdb_triattn_e2e as benchmark
+
+
+def run(args):
+  import jax
+  from absl import flags
+  from etils import epath
+  from alphafold3.common import folding_input
+  from alphafold3.model.network import modules
+  import flash_pairformer as fp
+  import run_alphafold as af3
+  from mod import grid_triattn_a100_runtime as autotune_runtime
+
+  if not flags.FLAGS.is_parsed():
+    flags.FLAGS(["pdb-grid-autotune-e2e"])
+  devices = jax.local_devices(backend="gpu")
+  if len(devices) != 1:
+    raise ValueError("PDB benchmark requires exactly one visible GPU")
+  args.output_dir.mkdir(parents=True, exist_ok=True)
+  if args.cache_dir:
+    jax.config.update("jax_compilation_cache_dir", str(args.cache_dir))
+
+  table_entries = autotune_runtime.configure(args.autotune_table) if args.mode == "autotuned" else 0
+  active_tokens = [None]
+  model_rebuilds = [0]
+
+  class Runner(af3.ModelRunner):
+    def run_inference(self, example, key):
+      mask = np.asarray(example["seq_mask"], dtype=bool)
+      live = autotune_runtime.set_active_tokens(mask) if args.mode == "autotuned" else None
+      if args.mode == "autotuned" and live != active_tokens[0]:
+        self.__dict__.pop("_model", None)
+        active_tokens[0] = live
+        model_rebuilds[0] += 1
+      self.last_inputs = (example, key)
+      started = time.perf_counter()
+      result = super().run_inference(example, key)
+      self.inference_seconds = time.perf_counter() - started
+      self.sampled_diffusion = result.get("diffusion_samples")
+      return result
+
+  def load_input():
+    fold, = folding_input.load_fold_inputs_from_path(args.input)
+    if len(fold.rng_seeds) != 1:
+      raise ValueError("PDB case must have one prepared seed")
+    return fold
+
+  fp.install(
+      "triattn",
+      modules=modules,
+      block_hook=autotune_runtime.block_hook if args.mode == "autotuned" else None,
+      pv_precision=args.pv_precision,
+      interpret=False,
+      runtime_records=False,
+      reset_report=True,
+  )
+  config = af3.make_model_config(num_recycles=args.recycles, num_diffusion_samples=args.samples)
+  runner = Runner(config, devices[0], args.model_dir)
+  settings = dict(buckets=(args.bucket,), ref_max_modified_date=af3.date.fromisoformat(args.template_date))
+  warm_start = time.perf_counter()
+  af3.predict_structure(load_input(), runner, **settings)
+  warm_seconds = time.perf_counter() - warm_start
+  first_inference_seconds = runner.inference_seconds
+  started = time.perf_counter()
+  fold = load_input()
+  af3.process_fold_input(
+      fold,
+      None,
+      model_runner=runner,
+      output_dir=epath.Path(args.output_dir / "predictions"),
+      **settings,
+  )
+  elapsed = time.perf_counter() - started
+  fp.uninstall()
+
+  report = dict(
+      mode=args.mode,
+      case=args.case,
+      bucket=args.bucket,
+      warmup_seconds=warm_seconds,
+      first_inference_seconds=first_inference_seconds,
+      e2e_seconds=elapsed,
+      model_seconds=runner.inference_seconds,
+      seed=fold.rng_seeds[0],
+      recycles=args.recycles,
+      samples=args.samples,
+      device=devices[0].device_kind,
+      prepared_sha256=benchmark.sha256(args.input),
+      jax=jax.__version__,
+      table_entries=table_entries,
+      model_rebuilds=model_rebuilds[0],
+      autotune=autotune_runtime.snapshot() if args.mode == "autotuned" else None,
+      flash_pairformer=fp.dispatch_report(),
+  )
+  benchmark.write_json(args.output_dir / "run_summary.json", report)
+  if args.trace:
+    profile = args.output_dir / "profile"
+    options = jax.profiler.ProfileOptions()
+    options.python_tracer_level = 0
+    options.host_tracer_level = 1
+    with jax.profiler.trace(profile, profiler_options=options):
+      with jax.profiler.TraceAnnotation("pdb_grid_autotune_inference"):
+        runner.run_inference(*runner.last_inputs)
+    raw, = profile.glob("plugins/profile/*/*.trace.json.gz")
+    path = args.output_dir / "device_trace.json.gz"
+    path.write_bytes(raw.read_bytes())
+    report["triattn"] = benchmark.summarize_trace(path)
+    benchmark.write_json(args.output_dir / "run_summary.json", report)
+
+
+def main():
+  parser = argparse.ArgumentParser(description=__doc__)
+  parser.add_argument("--case", required=True)
+  parser.add_argument("--mode", choices=("flash", "autotuned"), required=True)
+  for name in ("input", "model-dir", "output-dir"):
+    parser.add_argument(f"--{name}", required=True, type=Path)
+  parser.add_argument("--bucket", required=True, type=int)
+  parser.add_argument("--recycles", default=10, type=int)
+  parser.add_argument("--samples", default=5, type=int)
+  parser.add_argument("--template-date", default="2021-09-30")
+  parser.add_argument("--cache-dir", type=Path)
+  parser.add_argument("--autotune-table", type=Path)
+  parser.add_argument("--pv-precision", choices=("bf16", "fp16", "bf16_split"), default="bf16")
+  parser.add_argument("--trace", action=argparse.BooleanOptionalAction, default=False)
+  args = parser.parse_args()
+  run(args)
+
+
+if __name__ == "__main__":
+  main()
