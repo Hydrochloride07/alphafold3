@@ -130,6 +130,7 @@ def run(args):
 def prepare_large_run(args, af3, runner, fold, settings, report):
   """Compile and warm the original model at the full token bucket."""
   import jax
+  from mod import grid_triattn_a100_runtime as autotune_runtime
 
   key = jax.random.PRNGKey(fold.rng_seeds[0])
   scratch = args.scratch
