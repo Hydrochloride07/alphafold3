@@ -144,6 +144,8 @@ def prepare_large_run(args, af3, runner, fold, settings, report):
     ccd = af3.chemical_components.Ccd(user_ccd=fold.user_ccd)
     features, = af3.featurisation.featurise_input(fold_input=fold, ccd=ccd, verbose=True, **settings)
     example = af3.utils.remove_invalidly_typed_feats(features)
+    if args.mode == "autotuned":
+      autotune_runtime.set_active_tokens(np.asarray(example["seq_mask"], dtype=bool))
     benchmark.write_arrays(features_file, example)
     print("Compiling the full model for the persistent XLA cache.", flush=True)
     benchmark.prime_runner(runner, example, key)
@@ -152,8 +154,10 @@ def prepare_large_run(args, af3, runner, fold, settings, report):
     report.update(prepared_features_sha256=benchmark.sha256(features_file),
                   preparation_seconds=time.perf_counter() - started)
   else:
-    with __import__("numpy").load(features_file, allow_pickle=False) as stored:
+    with np.load(features_file, allow_pickle=False) as stored:
       example = dict(stored)
+    if args.mode == "autotuned":
+      autotune_runtime.set_active_tokens(np.asarray(example["seq_mask"], dtype=bool))
     if args.large_stage == "predict":
       print("Loading compiled full model.", flush=True)
       benchmark.prime_runner(runner, example, key)
