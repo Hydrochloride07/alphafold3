@@ -67,7 +67,7 @@ def run(args):
   )
   config = af3.make_model_config(num_recycles=args.recycles, num_diffusion_samples=args.samples)
   runner = Runner(config, devices[0], args.model_dir)
-  settings = dict(buckets=(args.bucket,), ref_max_modified_date=af3.date.fromisoformat(args.template_date))
+  settings = dict(buckets=(args.bucket,), ref_max_modified_date=date.fromisoformat(args.template_date))
   fold = load_input()
   report = dict(
       mode=args.mode,
