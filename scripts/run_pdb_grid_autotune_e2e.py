@@ -4,6 +4,7 @@ import argparse
 import sys
 from collections import Counter
 from contextlib import ExitStack
+from datetime import date
 from pathlib import Path
 import time
 from unittest.mock import patch as override
