@@ -1,0 +1,148 @@
+{
+  "actions": {
+    "cross": {
+      "backend": "i1",
+      "mode": "cross",
+      "recycles": 10,
+      "runtime_smoke": false,
+      "samples": 5,
+      "trunk_forwards": 11
+    },
+    "intra": {
+      "backend": "i1",
+      "mode": "intra",
+      "recycles": 10,
+      "runtime_smoke": false,
+      "samples": 5,
+      "trunk_forwards": 11
+    },
+    "pipeline": {
+      "backend": "slurm",
+      "mode": "data_pipeline",
+      "recycles": 0,
+      "runtime_smoke": false,
+      "samples": 0
+    },
+    "smoke_cross": {
+      "backend": "i1",
+      "mode": "cross",
+      "recycles": 1,
+      "runtime_smoke": true,
+      "samples": 1,
+      "trunk_forwards": 2
+    },
+    "smoke_intra": {
+      "backend": "i1",
+      "mode": "intra",
+      "recycles": 1,
+      "runtime_smoke": true,
+      "samples": 1,
+      "trunk_forwards": 2
+    },
+    "smoke_pipeline": {
+      "backend": "slurm",
+      "mode": "data_pipeline",
+      "recycles": 0,
+      "runtime_smoke": true,
+      "samples": 0
+    },
+    "smoke_stock": {
+      "backend": "i1",
+      "mode": "stock",
+      "recycles": 1,
+      "runtime_smoke": true,
+      "samples": 1,
+      "trunk_forwards": 2
+    },
+    "stock": {
+      "backend": "i1",
+      "mode": "stock",
+      "recycles": 10,
+      "runtime_smoke": false,
+      "samples": 5,
+      "trunk_forwards": 11
+    }
+  },
+  "artifact_set_sha256": "f38e38bb480189f3019fa42d4f30c30e85b595eff798ad3846bec339ed87c7ff",
+  "deployment_pins": {
+    "af3_python": "resolve from an existing verified environment; do not assume a remote .venv path",
+    "data_root": "resolve from frozen pilot inputs staged by main",
+    "db_dir": "optional; required only for pipeline or database-backed inference, never for empty-MSA smoke",
+    "model_dir": "resolve from existing verified models; do not assume a path",
+    "msa_source": "none by default; precomputed_af3_assets only after main validates per-input AF3 JSON/A3M assets",
+    "profile_paths": "PROVISIONAL_PLACEHOLDERS_UNTIL_MAIN_PREFLIGHT",
+    "stock_commit": "8fc14fc2d3032396a8473f19761455b120073f52",
+    "stock_manifest": "<isolated-overlay>/deployment/stock-files.json",
+    "stock_root": "<isolated-overlay>/stock",
+    "stock_source": "generated locally by git archive 8fc14fc; no existing remote source tree is assumed",
+    "stock_tree_object": "ce0fb128a6b6822dc98c06abe60b17609324fd76"
+  },
+  "files": [
+    {
+      "bytes": 69786,
+      "sha256": "e6504745343a652afa431c1950b906b1714ea7520d0d90fee43166fb3cf9f632",
+      "source": "af3-assembly-templates/scripts/run_af3_assembly_cluster_job.py",
+      "target": "scripts/run_af3_assembly_cluster_job.py"
+    },
+    {
+      "bytes": 1296,
+      "sha256": "c442f71e2e29bcaf77f4e5a607392c391f4e78c8aaeee281c2fce77e83d8976c",
+      "source": "af3-assembly-templates/scripts/af3_assembly_generated_runtime.py",
+      "target": "scripts/af3_assembly_generated_runtime.py"
+    },
+    {
+      "bytes": 4917,
+      "sha256": "00ebfb5ef805672962e88bc8750af3e1c9108b59fe00cac002b9ef296ff096ff",
+      "source": "af3-assembly-templates/scripts/run_af3_assembly_cluster_adapter.py",
+      "target": "scripts/run_af3_assembly_cluster_adapter.py"
+    },
+    {
+      "bytes": 7927,
+      "sha256": "db1e5423ea1018b5de9594989f139c05032095bfec0e54c9f0f2b12c7b87ed93",
+      "source": "af3-assembly-templates/scripts/register_af3_assembly_template.py",
+      "target": "scripts/register_af3_assembly_template.py"
+    },
+    {
+      "bytes": 20874,
+      "sha256": "f194fd984db88284d6183170df0f41f5aa8c2939f815c74fca1a3ac1a411eee7",
+      "source": "af3-assembly-templates/cluster/runtime-reviewed/assembly_templates.f194fd984db88284.py",
+      "target": "runtime/assembly_templates.py"
+    },
+    {
+      "bytes": 4608,
+      "sha256": "cd713308a10e914ebb4fa615a185384eedd08334587b718adbcb8ad5f26dd4fc",
+      "source": "af3-assembly-templates/src/alphafold3/model/assembly_template_masks.py",
+      "target": "runtime/assembly_template_masks.py"
+    },
+    {
+      "bytes": 1667,
+      "sha256": "eed39ba0dfe06afda3a9ffb9bf3a6b9d54595ed06ec680b8df189ca87d3933e4",
+      "source": "af3-assembly-templates/cluster/af3-assembly-pilot-8fc14fc-v1.template.fragment.json",
+      "target": "registry/af3-assembly-pilot-8fc14fc-v1.template.fragment.json"
+    },
+    {
+      "bytes": 3520,
+      "sha256": "13e34cdd5c92da0176fb51514a3c775d1ebb8a578ab659010683c4edece18697",
+      "source": "af3-assembly-templates/cluster/af3-assembly-pilot-8fc14fc-v1.profile.example.json",
+      "target": "profile.json"
+    }
+  ],
+  "overlay": ".cluster-mcp/af3-assembly-pilot-8fc14fc-v1",
+  "package_generator": "af3-assembly-templates/scripts/build_af3_assembly_cluster_deployment.py",
+  "prohibitions": [
+    "no_glob_source_selection",
+    "no_arbitrary_shell_input",
+    "no_remote_configuration_change",
+    "no_credentials_read_or_emitted",
+    "no_alphaFold_server",
+    "no_viral_or_new_design_work"
+  ],
+  "schema": "af3.assembly_cluster_deploy_manifest/v2",
+  "source_commit": "8fc14fc2d3032396a8473f19761455b120073f52",
+  "source_commit_scope": "git archive base commit; overlay files are additive worktree artifacts pinned by SHA-256 below",
+  "time_caps": {
+    "internal_margin_seconds": 10,
+    "profile_gpu_probe_seconds": 60,
+    "registration_seconds": 300
+  }
+}

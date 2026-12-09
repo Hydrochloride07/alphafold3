@@ -1,0 +1,112 @@
+{
+  "schema": "af3.assembly_runner_requirements/v1",
+  "record_policy": "Immutable native-CDK4 revision; do not overwrite. Write a separately named revision for later evidence.",
+  "observed_on": "2026-12-07",
+  "scope": "Native CDK4/Cyclin D1 planning plus deterministic local orchestration fixtures; no real inference, cluster execution, or biological result is claimed.",
+  "runner": {
+    "worktree": "/home/ikarus/hpc/folding/af3-assembly-templates",
+    "entry_point": "scripts/run_af3_assembly_plan.py",
+    "commands": [
+      "plan",
+      "execute",
+      "reconcile",
+      "status"
+    ],
+    "plan_cli": "python3 scripts/run_af3_assembly_plan.py plan --data-root /home/ikarus/hpc/folding/data/af3_assembly_templates --run-root <new-persistent-run-root> --launcher /home/ikarus/hpc/folding/af3-assembly-templates/scripts/run_af3_grid_triattn_a100.py --adapter /home/ikarus/hpc/folding/af3-assembly-templates/scripts/run_af3_assembly_adapter.py --template-prep /home/ikarus/hpc/folding/af3-assembly-templates/scripts/prepare_af3_assembly_templates.py --scorer /home/ikarus/hpc/folding/af3-assembly-templates/scripts/score_af3_assembly.py --af3-python /home/ikarus/hpc/folding/alphafold3/.local/python/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12 --dockq-executable /tmp/af3-assembly-dockq-2.1.3-env/bin/DockQ --expected-dockq-version 2.1.3",
+    "scoring_rule": "Planning and help never invoke DockQ. Scoring requires the executable and exact full version frozen in the plan."
+  },
+  "verified_local_evidence": {
+    "native_plan": "/tmp/af3-native-cdk4-plan.U9oO7J/plan.json",
+    "native_plan_sha256": "sha256:964db5fe7871ca501270efedbd30ee419601be301a891714bec3eba3d25e1236",
+    "native_acceptance": "/tmp/af3-native-cdk4-plan.U9oO7J/native_plan_acceptance.json",
+    "native_targets": [
+      "cdk4_cyclin_d1_6p8e_a1",
+      "cdk4_cyclin_d1_6p8h_a1"
+    ],
+    "native_result": {
+      "status": "passed",
+      "exclusions": 0,
+      "tasks": 103,
+      "task_counts": {
+        "inference": 45,
+        "msa": 5,
+        "score": 42,
+        "score_self_check": 2,
+        "template": 9
+      },
+      "target_condition_inference_tasks": 42,
+      "shared_stock_inference_tasks": 3,
+      "unique_scored_inference_tasks": 42,
+      "reference_hashes_normalized_and_equal": 2,
+      "matched_control_pairs_sharing_template_tasks": 12,
+      "oracle_inference_tasks": 4,
+      "oracle_template_dependencies": 0,
+      "seed": 1,
+      "samples": 5,
+      "recycles": [
+        10,
+        1,
+        2,
+        4
+      ],
+      "pre_execution_plan_state": "incomplete"
+    },
+    "deterministic_regression": {
+      "root": "/tmp/af3-plan-full-regression.iklsva56",
+      "tests_run": 13,
+      "failures": 0,
+      "errors": 0,
+      "unique_succeeded_runs": 54,
+      "attempts_including_preserved_failure": 55,
+      "repeat_new_submissions": 0,
+      "verified_matched_controls": 14,
+      "verified_three_slot_mixed_controls": 12
+    },
+    "python_313_py_compile": "passed"
+  },
+  "true_remaining_gates": [
+    {
+      "id": "worktree_runtime_asset",
+      "status": "blocking_adapter_and_launcher_startup",
+      "requirement": "Provide the worktree alphafold3.cpp harness and CCD msgpack runtime integration needed by the actual template-preparation and launcher CLIs."
+    },
+    {
+      "id": "template_prep_multichain_policy",
+      "status": "blocking_real_template_preparation",
+      "requirement": "Template preparation must emit independent per-receptor-copy slots and preserve the same physical tensor assets for each matched open/closed control pair."
+    },
+    {
+      "id": "adapter_matched_controls",
+      "status": "blocking_real_matched_controls",
+      "requirement": "Adapter validation must accept zero-permission cross policies and mixed independent-monomer plus assembly template rows while clearing only declared assembly-slot cross masks."
+    },
+    {
+      "id": "sealed_model_runtime",
+      "status": "blocking_real_inference",
+      "requirement": "Supply and seal model parameters, database identity, AF3 Python environment, GPU identity and JAX version. Capture actual tokens, bucket, dispatch and runtime evidence on the target GPU."
+    },
+    {
+      "id": "cluster_execution",
+      "status": "blocked_pending_offline_registration_artifacts",
+      "requirement": "Supply and validate additive cluster entry/registration artifacts offline, including runtime dependencies, model/database paths, limits and request-ID recovery. Do not submit before local runtime gates pass."
+    },
+    {
+      "id": "real_scoring_and_cost",
+      "status": "pending_real_inference",
+      "requirement": "Run native reference self-checks and model scoring with DockQ 2.1.3 after admitted real inference. Record measured GPU timing separately from wall time."
+    }
+  ],
+  "parent_integration_updates": [
+    "The native CDK4 manifest now plans successfully; do not carry forward the earlier zero-admitted-target blocker for this pilot.",
+    "The dataset acceptance_review.json is owned by another worker and may require a separate consistency update.",
+    "Retain --expected-dockq-version 2.1.3 with /tmp/af3-assembly-dockq-2.1.3-env/bin/DockQ for the validated local scoring environment."
+  ],
+  "actions_performed_by_this_worker": {
+    "network_commands": false,
+    "server_contact": false,
+    "mcp_or_remote_actions": false,
+    "cluster_submission": false,
+    "real_af3_inference": false,
+    "deletion": false
+  }
+}

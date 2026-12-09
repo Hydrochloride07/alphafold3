@@ -1,0 +1,107 @@
+{
+  "schema": "af3.assembly_runner_requirements/v1",
+  "record_policy": "Immutable snapshot; write a separately named revision rather than overwriting this evidence.",
+  "observed_on": "2026-12-07",
+  "scope": "Local offline orchestration and deterministic fixtures; no biological benchmark result is claimed.",
+  "runner": {
+    "worktree": "/home/ikarus/hpc/folding/af3-assembly-templates",
+    "entry_point": "scripts/run_af3_assembly_plan.py",
+    "commands": ["plan", "execute", "reconcile", "status"],
+    "dockq_version_default": null,
+    "scoring_rule": "Scoring is blocked until both --dockq-executable and an exact --expected-dockq-version are frozen in the plan."
+  },
+  "verified_local_evidence": {
+    "persistent_fixture_root": "/tmp/af3-offline-acceptance.8mgb9p_p",
+    "persistent_plan_cases": "/tmp/af3-plan-cases.s96mlo2w",
+    "persistent_plan_assertions": "/tmp/af3-plan-acceptance.wudb09n1",
+    "persistent_ledger_assertions": "/tmp/af3-ledger-acceptance.ezar3oum",
+    "unsealed_dry_run": "/tmp/af3-unsealed-dry-run.1nxw7npm",
+    "empty_real_dataset_plan": "/tmp/af3-empty-plan.XWRsEU/plan.json",
+    "empty_real_dataset_status": "/tmp/af3-empty-plan.XWRsEU/status.json",
+    "empty_real_dataset_with_validated_dockq": "/tmp/af3-empty-dockq-plan.dkcGqa/plan.json",
+    "results": {
+      "python_313_py_compile": "passed",
+      "representative_matrix_and_oracle_assertions": "passed",
+      "input_source_msa_reference_and_scoring_dedupe_assertions": "passed",
+      "concurrent_claim_retry_log_tamper_and_recovery_assertions": "passed",
+      "partial_failure": {"failed_msa": 1, "dependent_failed_inference": 0, "unresolved_tasks": 37},
+      "recovery": {"unique_succeeded_runs": 47, "attempts_including_preserved_failure": 48, "unresolved_tasks": 0},
+      "repeat_execution": {"new_submissions": 0, "attempts_before": 48, "attempts_after": 48},
+      "matched_controls": {"verified": 14, "three_physical_slot_mixed_controls": 12, "asset_or_tensor_mismatches": 0},
+      "blocked_group": {"step_2_tasks_retained": true, "step_3_to_5_tasks": 0},
+      "empty_real_dataset": {"plan_exit": 0, "status_exit": 0, "tasks": 0, "plan_state": "empty_no_admitted_targets"},
+      "empty_real_dataset_with_validated_dockq": {"plan_exit": 0, "scoring_blocker": null, "expected_version": "2.1.3"},
+      "unsealed_dry_run": {"exit": 0, "claims": 0, "submissions": 0, "run_status": "pending"},
+      "score_help": "passed with ../alphafold3/.venv/bin/python; no DockQ invocation",
+      "template_prep_help": "Passed transiently while src/sitecustomize.py was present; the current harness-only layout fails before argument parsing, so this is not counted as current runtime readiness."
+    },
+    "dockq_2_1_3": {
+      "executable": "/tmp/af3-assembly-dockq-2.1.3-env/bin/DockQ",
+      "expected_dockq_version": "2.1.3",
+      "scorer_probe": "passed",
+      "version_method": "importlib.metadata",
+      "small_molecule_flag": "--small_molecule",
+      "help_sha256": "39c86f359384bcb58428e461b121d52df6063d884cb3fe89554c86e09c297aa7"
+    }
+  },
+  "observed_integration_sha256": {
+    "prepare_af3_assembly_templates.py": "98b7c88ecf84659020862c0377bdb5fd23aeb238d46c4d823abbf1c4b30f2325",
+    "assembly_templates.py": "8b5b94aca263e8794d7d3a50ae4ecac10bcd59ff93c7c9aecf8e5cf3be3db6eb",
+    "features.py": "15f06088a551c084d0d94342fa30603f9e21b682dfba23c71d597863c5a8ac50",
+    "score_af3_assembly.py": "a9e5db8755d6aef73b4bb0871d597c5387e2f08a2e7b618e91bf8dce31ccb646"
+  },
+  "true_remaining_gates": [
+    {
+      "id": "frozen_admitted_manifest",
+      "status": "blocking_real_targets",
+      "requirement": "Dataset worker must freeze admitted targets, assemblies, references and chain maps. The observed acceptance_review.json had zero admitted targets; a separately acquired pilot is not admitted until its manifests pass validation."
+    },
+    {
+      "id": "worktree_runtime_asset",
+      "status": "blocking_adapter_and_launcher_startup",
+      "requirement": "Provide src/alphafold3/constants/converters/chemical_component_sets.msgpack and integrate scripts/af3_assembly_cpu_harness so alphafold3.cpp resolves inside the worktree package. The former src/sitecustomize.py and src/alphafold3/cpp files were relocated; with the harness on PYTHONPATH, template preparation currently fails with ModuleNotFoundError: alphafold3.cpp."
+    },
+    {
+      "id": "template_prep_multichain_policy",
+      "status": "blocking_real_template_preparation",
+      "requirement": "Template preparation must emit one single-chain slot per receptor copy. The observed implementation groups multiple chains into a single_chain slot which its own validator rejects before the orchestrator can normalize the policy."
+    },
+    {
+      "id": "zero_permission_cross_policy",
+      "status": "blocking_matched_controls",
+      "requirement": "Adapter validation must accept the explicit cross policy used by mask-matched controls: identical assembly rows and physical assets, all assembly-slot cross permissions empty, and an empty aggregate permission list."
+    },
+    {
+      "id": "mixed_row_sources",
+      "status": "blocking_real_mixed_inference",
+      "requirement": "The adapter must featurise independent monomer rows followed by assembly rows from different physical assets. The observed adapter requires exactly one input template row per chain, while correct mixed materialization has two; run_config.json records adapter_mixed_row_support_required=true rather than hiding the dependency."
+    },
+    {
+      "id": "sealed_model_runtime",
+      "status": "blocking_real_inference",
+      "requirement": "Supply and seal model parameters, database identity, AF3 Python environment, GPU identity and JAX version. Record actual tokens, padding bucket, dispatch and runtime evidence on the target GPU."
+    },
+    {
+      "id": "cluster_execution",
+      "status": "blocked_pending_offline_registration_artifacts",
+      "requirement": "Main reports no suitable template among 553 registered cluster templates. The cluster worker must supply and validate additive entry/registration artifacts offline, including GPU/dependency/model/database paths, time limits and request-ID recovery. No assembly job may be submitted before these gates and the local runtime gates pass."
+    },
+    {
+      "id": "real_scoring_and_cost",
+      "status": "pending_real_models",
+      "requirement": "DockQ 2.1.3 and its scorer probe are available locally. Actual native self-checks, model scoring and GPU timing still require admitted references and completed real inference; wall time must not be relabelled as GPU seconds."
+    }
+  ],
+  "parent_integration_updates": [
+    "Update dataset acceptance_review.json plan_coordination: the runner no longer defaults expected DockQ version to '2'; an empty real dataset plans successfully with exit 0 and plan_state=empty_no_admitted_targets.",
+    "Retain the explicit runner arguments --dockq-executable /tmp/af3-assembly-dockq-2.1.3-env/bin/DockQ --expected-dockq-version 2.1.3 for the validated local scoring environment.",
+    "Do not treat deterministic fixture evidence as hardware, cluster, DockQ model-score or biological accuracy evidence."
+  ],
+  "actions_performed_by_this_worker": {
+    "network_commands": false,
+    "server_contact": false,
+    "mcp_or_remote_actions": false,
+    "cluster_submission": false,
+    "real_af3_inference": false
+  }
+}

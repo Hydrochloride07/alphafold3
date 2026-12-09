@@ -1,0 +1,72 @@
+{
+  "schema": "af3.assembly_cluster_profile/v5",
+  "profile_id": "af3-assembly-pilot-8fc14fc-v1",
+  "source_snapshot_id": "8fc14fc",
+  "source_root": "/ABSOLUTE/PATH/TO/.cluster-mcp/af3-assembly-pilot-8fc14fc-v1/stock",
+  "af3_python": "/ABSOLUTE/PATH/TO/VERIFIED/AF3/venv/bin/python",
+  "baseline": "/ABSOLUTE/PATH/TO/.cluster-mcp/af3-assembly-pilot-8fc14fc-v1/stock/run_alphafold.py",
+  "baseline_sha256": "REPLACE_WITH_PREFLIGHT_SHA256",
+  "launcher_sha256": "REPLACE_WITH_PREFLIGHT_SHA256",
+  "package_root": "/ABSOLUTE/PATH/TO/.cluster-mcp/af3-assembly-pilot-8fc14fc-v1/stock/src/alphafold3",
+  "model_dir": "/ABSOLUTE/PATH/TO/AF3/model",
+  "msa_source": "precomputed_af3_full_msa",
+  "data_root": "/ABSOLUTE/PATH/TO/FROZEN/PILOT/DATA",
+  "libcifpp_data_dir": null,
+  "input_json": "full_msa/full_msa_input.json",
+  "prepared_data": "full_msa/full_msa_input.json",
+  "smoke_prepared_data": "smoke/empty_msa_input.json",
+  "policies": {
+    "intra": "policies/intra.json",
+    "cross": "policies/cross.json"
+  },
+  "flash_attention_implementation": "triton",
+  "buckets": [
+    128,
+    256
+  ],
+  "time_cap_seconds": 300,
+  "inference_smoke": {
+    "status": "enabled",
+    "msa_mode": "empty_custom_msa",
+    "target": "synthetic_benign_cdk4_smoke"
+  },
+  "resource_gates": {
+    "pipeline": {
+      "status": "blocked",
+      "evidence": "Not required for the main-provided full MSA inference source; no database pipeline may be substituted."
+    },
+    "smoke_pipeline": {
+      "status": "blocked",
+      "evidence": "Not required for the main-provided full MSA inference source; smoke uses the separate empty-MSA inference input."
+    },
+    "smoke_stock": {
+      "status": "blocked",
+      "evidence": "No measured seed-1 stock empty-MSA runtime-smoke timing exists for the exact 8fc14fc snapshot under the 300-second cap; smoke results are never scientific conditions."
+    },
+    "smoke_intra": {
+      "status": "blocked",
+      "evidence": "No measured seed-1 intra empty-MSA runtime-smoke timing exists for the exact 8fc14fc snapshot under the 300-second cap; smoke results are never scientific conditions."
+    },
+    "smoke_cross": {
+      "status": "blocked",
+      "evidence": "No measured seed-1 cross empty-MSA runtime-smoke timing exists for the exact 8fc14fc snapshot under the 300-second cap; smoke results are never scientific conditions."
+    },
+    "stock": {
+      "status": "blocked",
+      "evidence": "Full MSA science remains blocked until all main-provided target exports are frozen and validated, and 1-seed/5-sample/10-recycle (11-forward) no-template timing fits the 300-second cap."
+    },
+    "intra": {
+      "status": "blocked",
+      "evidence": "Full MSA science remains blocked until all main-provided target exports are frozen and validated, and 1-seed/5-sample/10-recycle (11-forward) intra-template timing fits the 300-second cap."
+    },
+    "cross": {
+      "status": "blocked",
+      "evidence": "Full MSA science remains blocked until all main-provided target exports are frozen and validated, and 1-seed/5-sample/10-recycle (11-forward) cross-template timing fits the 300-second cap."
+    }
+  },
+  "source_commit": "8fc14fc2d3032396a8473f19761455b120073f52",
+  "source_manifest_sha256": "REPLACE_WITH_DEPLOYMENT_STOCK_FILES_SHA256",
+  "source_tree_sha256": "REPLACE_WITH_DEPLOYMENT_STOCK_TREE_SHA256",
+  "generated_runtime_manifest": "deployment/generated-runtime-files.json",
+  "generated_runtime_manifest_sha256": "REPLACE_WITH_GENERATED_RUNTIME_MANIFEST_SHA256"
+}

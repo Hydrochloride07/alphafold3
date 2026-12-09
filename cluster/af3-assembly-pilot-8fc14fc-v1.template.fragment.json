@@ -1,0 +1,54 @@
+{
+  "af3-assembly-pilot-8fc14fc-v1": {
+    "description": "Self-contained isolated AF3 assembly-template pilot built from git archive 8fc14fc. smoke_* actions are 1-sample/1-recycle/2-forward empty-MSA runtime checks and are never scientific conditions. stock/intra/cross are 1-seed/5-sample/10-recycle/11-forward scientific actions and require verified precomputed AF3 JSON/A3M assets or a verified database; empty-MSA smoke is never reused. Every new registration is capped at 300 seconds.",
+    "entry": ".cluster-mcp/af3-assembly-pilot-8fc14fc-v1/scripts/run_af3_assembly_cluster_job.py",
+    "args": [],
+    "resources": {
+      "slurm": {
+        "seconds": 300,
+        "cpus": 4,
+        "memory_mib": 16384
+      },
+      "i1": {
+        "seconds": 300,
+        "min_free_mib": 73728
+      }
+    },
+    "route": {
+      "parameter": "action",
+      "backends": {
+        "pipeline": "slurm",
+        "smoke_pipeline": "slurm",
+        "smoke_stock": "i1",
+        "smoke_intra": "i1",
+        "smoke_cross": "i1",
+        "stock": "i1",
+        "intra": "i1",
+        "cross": "i1"
+      }
+    },
+    "parameters": {
+      "action": {
+        "choices": [
+          "pipeline",
+          "smoke_pipeline",
+          "smoke_stock",
+          "smoke_intra",
+          "smoke_cross",
+          "stock",
+          "intra",
+          "cross"
+        ],
+        "default": "pipeline"
+      }
+    },
+    "artifacts": {
+      "summary": "run_summary.json",
+      "manifest": "artifact_manifest.json",
+      "dispatch": "dispatch.json",
+      "prepared_data": "prepared_data.json",
+      "predictions": "predictions.tar.gz",
+      "policy": "policy.json"
+    }
+  }
+}
